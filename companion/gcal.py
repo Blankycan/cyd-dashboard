@@ -15,9 +15,11 @@ returns None only when nothing has ever been fetched, so the firmware can tell
 Run directly to list every calendar the logged-in account can see.
 """
 
+import re
 import threading
 import time
 from datetime import date, datetime, timedelta
+from urllib.parse import quote
 
 from config import (CALENDAR_IDS_FILE, CALENDAR_POLL_INTERVAL, GOOGLE_SCOPES,
                     GOOGLE_TOKEN_FILE)
@@ -40,7 +42,10 @@ def _session():
 def _calendar_ids() -> list[str]:
     """Read on every fetch, so edits apply without restarting the companion."""
     try:
-        ids = [l.split("#", 1)[0].strip() for l in CALENDAR_IDS_FILE.read_text().splitlines()]
+        # "#" starts a comment only at line start or after whitespace: Google's
+        # own calendar IDs contain it (en.swedish#holiday@group.v.calendar.google.com)
+        ids = [re.split(r"(?:^|\s)#", l, maxsplit=1)[0].strip()
+               for l in CALENDAR_IDS_FILE.read_text().splitlines()]
         return [i for i in ids if i] or ["primary"]
     except OSError:
         return ["primary"]
@@ -108,7 +113,7 @@ class CalendarMonitor:
 
         seen, events, allday = set(), [], []
         for cal_id in _calendar_ids():
-            r = session.get(f"{_API}/calendars/{cal_id}/events", params=params, timeout=15)
+            r = session.get(f"{_API}/calendars/{quote(cal_id, safe='')}/events", params=params, timeout=15)
             r.raise_for_status()
             for ev in r.json().get("items", []):
                 if ev.get("status") == "cancelled":
