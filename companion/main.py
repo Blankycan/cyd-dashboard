@@ -204,7 +204,13 @@ def emit_event(ev: dict) -> None:
         _events.put_nowait(ev)
     except queue.Full:
         pass
-BOOT_WARMUP_DELAY  = 10  # seconds
+BOOT_WARMUP_DELAY  = 4    # seconds
+BOOT_WARMUP_UPTIME = 180  # only force the reconnect this soon after PC boot
+
+
+def _uptime() -> float:
+    with open("/proc/uptime") as f:
+        return float(f.read().split()[0])
 
 
 def run_session(port: str, kb, media, claude_tok, claude_activity, cal,
@@ -290,6 +296,7 @@ def run_session(port: str, kb, media, claude_tok, claude_activity, cal,
             # the board, giving tft.init() a second try once things have
             # calmed down. Do that one reconnect automatically instead of
             # waiting for a human to notice a black screen and do it by hand.
+            # Only right after PC boot (BOOT_WARMUP_UPTIME), not on plain restarts.
             if warmup_pending and time.time() - session_start > BOOT_WARMUP_DELAY:
                 print(ansi("text_dim",
                            "  Forcing one reconnect to recover from a possible "
@@ -387,7 +394,8 @@ def main():
 
             try:
                 run_session(port, kb, media, claude_tok, claude_activity, cal,
-                            force_warmup_reset=first_connection)
+                            force_warmup_reset=first_connection
+                            and _uptime() < BOOT_WARMUP_UPTIME)
             except serial.SerialException as e:
                 print(ansi("alert", f"\n  Serial error: {e}"))
             first_connection = False
