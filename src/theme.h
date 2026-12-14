@@ -21,6 +21,8 @@
     #include "themes/scarlet-witch.h"
 #elif CYD_THEME == CYD_THEME_AFTERGLOW
     #include "themes/afterglow.h"
+#elif CYD_THEME == CYD_THEME_BLUE_HOUR
+    #include "themes/blue-hour.h"
 #else
     #include "themes/forest.h"
 #endif

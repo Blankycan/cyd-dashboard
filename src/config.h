@@ -15,8 +15,9 @@
 #define CYD_THEME_COZYFALL      5
 #define CYD_THEME_SCARLET_WITCH 6
 #define CYD_THEME_AFTERGLOW     7
+#define CYD_THEME_BLUE_HOUR     8
 
-#define CYD_THEME  CYD_THEME_AFTERGLOW
+#define CYD_THEME  CYD_THEME_BLUE_HOUR
 
 // Ambient scenes -------------------------------------------------------------
 // Played in the calendar slot whenever no meeting is near. Which scenes play,
